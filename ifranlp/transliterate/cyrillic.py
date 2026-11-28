@@ -36,7 +36,6 @@ def transliterate_russian(text, number_style='keep'):
         'э': 'e',
         'ю': 'yu',
         'я': 'ya'
-        # Add more mappings as needed
     }
 
     def number_to_russian_words(match):
@@ -93,7 +92,6 @@ def transliterate_ukrainian(text, number_style='keep'):
         'ь': '\'',
         'ю': 'yu',
         'я': 'ya'
-        # Add more mappings as needed
     }
 
     def number_to_words(match):
@@ -108,9 +106,7 @@ def transliterate_ukrainian(text, number_style='keep'):
 
     transliterated_text = ''
     for char in text:
-        # Use the transliteration mapping, or keep the original character if not found
         transliterated_char = ukrainian_transliteration.get(char.lower(), char)
-        # Preserve the case (upper or lower) of the original character
         if char.isupper():
             transliterated_char = transliterated_char.capitalize()
         transliterated_text += transliterated_char
@@ -149,7 +145,6 @@ def transliterate_serbian(text, number_style='keep'):
         'ч': 'ch',
         'џ': 'dzh',
         'ш': 'sh',
-        # Add more mappings as needed
     }
 
     def number_to_words(match):
@@ -164,9 +159,7 @@ def transliterate_serbian(text, number_style='keep'):
 
     transliterated_text = ''
     for char in text:
-        # Use the transliteration mapping, or keep the original character if not found
         transliterated_char = serbian_transliteration.get(char.lower(), char)
-        # Preserve the case (upper or lower) of the original character
         if char.isupper():
             transliterated_char = transliterated_char.capitalize()
         transliterated_text += transliterated_char
@@ -208,7 +201,6 @@ def transliterate_belarusian(text, number_style='keep'):
         'э': 'e',
         'ю': 'yu',
         'я': 'ya'
-        # Add more mappings as needed
     }
 
     def number_to_words(match):
@@ -223,9 +215,7 @@ def transliterate_belarusian(text, number_style='keep'):
 
     transliterated_text = ''
     for char in text:
-        # Use the transliteration mapping, or keep the original character if not found
         transliterated_char = belarusian_transliteration.get(char.lower(), char)
-        # Preserve the case (upper or lower) of the original character
         if char.isupper():
             transliterated_char = transliterated_char.capitalize()
         transliterated_text += transliterated_char
@@ -264,14 +254,11 @@ def transliterate_bulgarian(text):
         'ь': 'ʹ',
         'ю': 'yu',
         'я': 'ya'
-        # Add more mappings as needed
     }
 
     transliterated_text = ''
     for char in text:
-        # Use the transliteration mapping, or keep the original character if not found
         transliterated_char = bulgarian_transliteration.get(char.lower(), char)
-        # Preserve the case (upper or lower) of the original character
         if char.isupper():
             transliterated_char = transliterated_char.capitalize()
         transliterated_text += transliterated_char
@@ -310,14 +297,11 @@ def transliterate_macedonian(text):
         'ч': 'ch',
         'џ': 'ǯ',
         'ш': 'sh'
-        # Add more mappings as needed
     }
 
     transliterated_text = ''
     for char in text:
-        # Use the transliteration mapping, or keep the original character if not found
         transliterated_char = macedonian_transliteration.get(char.lower(), char)
-        # Preserve the case (upper or lower) of the original character
         if char.isupper():
             transliterated_char = transliterated_char.capitalize()
         transliterated_text += transliterated_char
@@ -367,7 +351,6 @@ def transliterate_kazakh(text, number_style='keep'):
         'э': 'e',
         'ю': 'yu',
         'я': 'ya'
-        # Add more mappings as needed
     }
 
     def number_to_words(match):
@@ -426,7 +409,6 @@ def transliterate_kyrgyz(text):
         'э': 'e',
         'ю': 'yu',
         'я': 'ya'
-        # Add more mappings as needed
     }
 
     transliterated_text = ''
@@ -478,7 +460,6 @@ def transliterate_tajik(text, number_style='keep'):
         'э': 'e',
         'ю': 'yu',
         'я': 'ya'
-        # Add more mappings as needed
     }
 
     def number_to_words(match):
@@ -537,7 +518,6 @@ def transliterate_mongolian(text, number_style='keep'):
         'э': 'e',
         'ю': 'yu',
         'я': 'ya'
-        # Add more mappings as needed
     }
 
     def number_to_words(match):

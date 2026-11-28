@@ -20,7 +20,6 @@ def yo_fueang(text):
 def nikhahit(text):
     text = re.sub(r'([ກ-ຮໜໝຼ]{1,2})(ໍາ)([່້໊໋]?)', r'\1\2ຳ', text)
     text = re.sub(r'([ກ-ຮໜໝຼ]{1,2})(ໍ)([່້໊໋]?)', r'\1\2ອ', text)
-    #text = re.sub(r'([ກ-ຮໜໝຼ]{1,2})([່້໊໋໌]?)(ື)(?![ກ-ຮ])', r'\1\2\3ອ', text)
     text = text.replace('ໍ', '')
     return text
 

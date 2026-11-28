@@ -79,31 +79,26 @@ def transliterate_kannada(text, style='standard', number_style='keep'):
     while i < len(text):
         char = text[i]
 
-        # Handle complex conjuncts (e.g., 'ಕ್ಷ')
         if char == 'ಕ' and i + 2 < len(text) and text[i + 1:i + 3] == '್ಷ':
             result.append(transliteration_map.get('ಕ್ಷ', 'ksha'))
             i += 3
             continue
 
-        # Handle consonant followed by a vowel sign
         if char in kannada_consonants and i + 1 < len(text) and text[i + 1] in kannada_vowel_signs:
             result.append(transliteration_map.get(char, '') + transliteration_map.get(text[i + 1], ''))
             i += 2
             continue
 
-        # Handle consonant followed by virama (removes inherent vowel)
         if char in kannada_consonants and i + 1 < len(text) and text[i + 1] == kannada_virama:
             result.append(transliteration_map.get(char, ''))
             i += 2
             continue
 
-        # Handle independent vowels and other characters
         if char in kannada_vowels or char not in kannada_consonants:
             result.append(transliteration_map.get(char, char))
             i += 1
             continue
 
-        # Default case for consonants (adds inherent 'a')
         if char in kannada_consonants:
             result.append(transliteration_map.get(char, '') + 'a')
             i += 1

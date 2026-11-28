@@ -3,7 +3,6 @@ from num2words import num2words
 import re
 from pythainlp.util import maiyamok
 
-# Dictionaries and rules are defined once for all functions
 thai_transliteration = {
     'ก': 'k', 'ข': 'kh', 'ฃ': 'kh', 'ค': 'kh', 'ฅ': 'kh', 'ฆ': 'kh',
     'ง': 'ng', 'จ': 'j', 'ฉ': 'ch', 'ช': 'ch', 'ซ': 's', 'ฌ': 'ch',
@@ -38,7 +37,6 @@ thai_vowels = {'ะ', 'ั', 'า', 'ิ', 'ี', 'ึ', 'ื', 'ุ', 'ู', '�
 thai_vowels_ai_sounds = {'ไ', 'ใ'}
 thai_vowels_with_no_ai_sounds = {'ะ', 'ั', 'า', 'ิ', 'ี', 'ึ', 'ื', 'ุ', 'ู', 'เ', 'แ', 'โ', 'ำ', '่', '้', '๊', '๋', '็', '์', 'ๆ'}
 
-# Moved clusters to the top level so all blocks can share them
 true_clusters = {'กร', 'กล', 'กว', 'ขร', 'ขล', 'ขว', 'คร', 'คล', 'คว',
                  'ตร', 'ปร', 'ปล', 'ผล', 'ผว', 'พร', 'พล', 'บร', 'บล',
                  'ฟร', 'ฟล', 'ดร'}
@@ -157,7 +155,6 @@ def replace_numbers_with_words(txt):
 def _process_syllable(syllable, lao=False):
     modified_syllable = syllable
 
-    # 1. Immediate Exceptions Check
     for exception, replacement in proprietary_exceptions.items():
         if modified_syllable == exception: return replacement
     for exception, replacement in exact_exceptions.items():
@@ -169,7 +166,6 @@ def _process_syllable(syllable, lao=False):
         if modified_syllable.endswith(exception):
             modified_syllable = modified_syllable.replace(exception, replacement)
 
-    # 2. Lao-to-Thai Crossover Scripts Processing
     if lao:
         if modified_syllable.startswith('ย'):
             modified_syllable = '\ue015' + modified_syllable[1:]
@@ -180,7 +176,6 @@ def _process_syllable(syllable, lao=False):
         if 'ร' in modified_syllable:
             modified_syllable = modified_syllable.replace('ร', 'ฮ')
 
-    # 3. Main Regex Vowel Engine Matcher
     shape_check = re.sub(r'[่้๊๋็์]', '', modified_syllable)
 
     for pattern, replacement in vowel_formats.items():
@@ -197,13 +192,11 @@ def _process_syllable(syllable, lao=False):
             if ('ว' in pattern or 'ว' in pattern) and (initial_thai.endswith('ว') or initial_thai.endswith('ว')):
                 continue
 
-            # --- 1. Clean Silent Prefixes ('อ' นำ and 'ห' นำ) ---
             if initial_thai == 'อ':
                 initial_thai = ""
             elif len(initial_thai) > 1 and initial_thai.startswith('อ'):
                 initial_thai = initial_thai[1:]
 
-            # --- 2. Cluster Analysis & initial_latin Generation ---
             if len(initial_thai) > 1 and initial_thai.startswith('ห'):
                 initial_thai = initial_thai[1:]
                 initial_latin = "".join([thai_transliteration.get(c, c) for c in initial_thai])
@@ -223,7 +216,6 @@ def _process_syllable(syllable, lao=False):
             else:
                 initial_latin = "".join([thai_transliteration.get(c, c) for c in initial_thai])
 
-            # --- 3. Build final_latin with mae_ rules ---
             final_latin_chars = []
             for c in final_thai:
                 if c in mae_kok:
@@ -240,11 +232,9 @@ def _process_syllable(syllable, lao=False):
             final_latin = "".join(final_latin_chars)
             return replacement.replace('-', initial_latin).replace('_', final_latin)
 
-    # 4. Fallback Processing Block
     for exception, replacement in exceptions.items():
         modified_syllable = modified_syllable.replace(exception, replacement)
 
-    # Special word exceptions ending in 'ร'
     orn_defaults = {
         "กร": "korn", "ขร": "khorn", "คร": "khorn", "ตร": "torn",
         "จร": "jorn", "พร": "phorn", "ภร": "phorn", "สร": "sorn", "ศร": "sorn",
@@ -253,7 +243,6 @@ def _process_syllable(syllable, lao=False):
     if shape_check in orn_defaults:
         return orn_defaults[shape_check]
 
-    # Map general final consonants to clean baseline characters
     if modified_syllable:
         if modified_syllable[-1] in mae_kok:
             modified_syllable = modified_syllable[:-1] + 'ก'
@@ -264,21 +253,17 @@ def _process_syllable(syllable, lao=False):
         elif modified_syllable[-1] in mae_kot:
             modified_syllable = modified_syllable[:-1] + 't'
 
-    # Handle 2-Consonant Implied Vowels (e.g., พบ -> phop)
-    # Note: added 'ฤ' safeguard so words like พฤ flow down to the ro_rue_lo_lue dictionary
     if len(shape_check) == 2 and all(c in thai_consonants for c in shape_check) and 'ฤ' not in shape_check:
         if shape_check.endswith('ว'):
             modified_syllable = thai_transliteration.get(shape_check[0], '') + 'ua'
         else:
             modified_syllable = shape_check[0] + 'o' + shape_check[1]
 
-    # --- New 3-Consonant Rules (Clusters, Khmer Loans, Implied Vowels) ---
     elif len(shape_check) == 3 and all(c in thai_consonants for c in shape_check) and 'ฤ' not in shape_check:
         first_two = shape_check[0:2]
-        mapped_last = modified_syllable[-1] # Grabs the already mapped final consonant (n, k, t, d) if applicable
+        mapped_last = modified_syllable[-1]
 
         if shape_check.endswith('ร'):
-            # Words ending with ร take the "orn" sound
             if first_two in true_clusters:
                 init_lat = "".join([thai_transliteration.get(c, c) for c in first_two])
                 return f"{init_lat}orn"
@@ -290,7 +275,6 @@ def _process_syllable(syllable, lao=False):
                 char2 = thai_transliteration.get(shape_check[1], shape_check[1])
                 return f"{char1}a{char2}orn"
         else:
-            # Words ending in other consonants take the "o" bridge or "a-o"
             final_lat = 't' if mapped_last == 't' else thai_transliteration.get(mapped_last, mapped_last)
 
             if first_two in true_clusters:
@@ -308,7 +292,6 @@ def _process_syllable(syllable, lao=False):
         if exception in modified_syllable:
             modified_syllable = modified_syllable.replace(exception, replacement)
 
-    # 5. Final Character Mapping Pass
     transliterated_syllable = ''
     for char in modified_syllable:
         transliterated_syllable += thai_transliteration.get(char, char)

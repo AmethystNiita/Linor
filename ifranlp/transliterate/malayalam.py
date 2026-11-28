@@ -1,9 +1,7 @@
 import re
 
 
-# Helper function to transliterate a single word
 def _transliterate_malayalam_word(word, transliteration_map, malayalam_consonants, malayalam_vowel_signs):
-    # Handle trailing punctuation
     punctuation = set('.,?!:;')
     trailing_punctuation = ''
     if word and word[-1] in punctuation:
@@ -103,13 +101,10 @@ def transliterate_malayalam(text, style='standard'):
     malayalam_consonants = set('കഖഗഘങചഛജഝഞടഠഡഢണതഥദധനപഫബഭമയരലവശഷസഹളഴറ')
     malayalam_vowel_signs = set('ാിീുൂൃെേൈൊോൌൗ')
 
-    # Use a regex pattern to match all Malayalam characters
     malayalam_chars_pattern = r'[അ-ഹളഴറൺൻർൽൾംഃാിീുൂൃെേൈൊോൌൗ്]'
 
-    # Define a transliteration function to pass to re.sub
     def translit_replacer(match):
         word = match.group(0)
         return _transliterate_malayalam_word(word, transliteration_map, malayalam_consonants, malayalam_vowel_signs)
 
-    # Replace all Malayalam character sequences with their transliterated versions
     return re.sub(malayalam_chars_pattern + '+', translit_replacer, text)

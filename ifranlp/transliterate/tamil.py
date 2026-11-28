@@ -25,7 +25,7 @@ def transliterate_tamil(text, style='standard'):
             'ெ': 'e', 'ே': 'e', 'ை': 'ai', 'ொ': 'o', 'ோ': 'o', 'ௌ': 'ou',
             '்': '', ' ': ' ', '.': '.', ',': ',',
         }
-    else:  # 'standard' is the default
+    else:
         transliteration_map = {
             'அ': 'a', 'ஆ': 'aa', 'இ': 'i', 'ஈ': 'ee', 'உ': 'u', 'ஊ': 'oo',
             'எ': 'e', 'ஏ': 'e', 'ஐ': 'ai', 'ஒ': 'o', 'ஓ': 'o', 'ஔ': 'au',
@@ -38,7 +38,6 @@ def transliterate_tamil(text, style='standard'):
             '்': '', ' ': ' ', '.': '.', ',': ',',
         }
 
-    # Your existing logic to handle Tamil script structure
     result = ""
     i = 0
     while i < len(text):

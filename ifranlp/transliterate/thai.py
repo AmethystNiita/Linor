@@ -3,7 +3,6 @@ from num2words import num2words
 import re
 from pythainlp.util import maiyamok
 
-# Dictionaries and rules are defined once for all functions
 thai_transliteration = {
     'ก': 'k', 'ข': 'kh', 'ฃ': 'kh', 'ค': 'kh', 'ฅ': 'kh', 'ฆ': 'kh',
     'ง': 'ng', 'จ': 'j', 'ฉ': 'ch', 'ช': 'ch', 'ซ': 's', 'ฌ': 'ch',
@@ -67,11 +66,9 @@ karan_combinations = {
     "ษ์": "", "ส์": ""
 }
 
-# Invisible Unicode characters for the code to treat it as one character for each consonant cluster
 combo_consonants = {'\ue000', '\ue001', '\ue002', '\ue003', '\ue004', '\ue005', '\ue006', '\ue007', '\ue008',
                     '\ue009', '\ue010', '\ue011', '\ue012', '\ue013'}
 
-# Rue and Lue letter combinations
 ro_rue_lo_lue = {
     'ฤๅ': 'rue',
     'ฦๅ': 'lue',
@@ -88,7 +85,6 @@ ro_rue_lo_lue = {
     'หฤ': 'harue'
 }
 
-# Replacements
 exceptions = {
     '่': '',
     '้': '',
@@ -98,20 +94,17 @@ exceptions = {
     'ฯลฯ': 'lae uen uen',
 }
 
-# Interesting exceptions
 exact_exceptions = {
     'ลออ': 'la or',
     'บ่': 'bo',
     'ก็': 'ko'
 }
 
-# Abbreviations
 preproprietary_exceptions = {
     'ค.ศ.': 'khristsakarād',
     'พ.ศ.': 'phuthasakarād'
 }
 
-# Whole words
 proprietary_exceptions = {
     'เสมอ': 'samœ',
     'เสนอ': 'sanœ',
@@ -136,13 +129,11 @@ proprietary_exceptions = {
     'เสนาะ': 'sanor'
 }
 
-# Compounds / Parts of compounds
 compounds = {
     'บาร': 'bāra',
     'พุทธ': "phutha"
 }
 
-# Letter swaps and stuff
 post_exceptions = {
     'ēueo': 'eua',
     'ēā': 'ao',
@@ -172,10 +163,8 @@ def replace_numbers_with_words(txt):
     return re.sub(r'\b\d+\b', number_to_thai_words, txt)
 
 def _process_syllable(syllable):
-    # Variable set
     modified_syllable = syllable
 
-    # Apply proprietary and exact exceptions
     for exception, replacement in proprietary_exceptions.items():
         if modified_syllable == exception:
             return replacement
@@ -186,7 +175,6 @@ def _process_syllable(syllable):
         if modified_syllable == exception:
             return replacement
 
-    # Karan combinations
     for exception, replacement in karan_combinations.items():
         if modified_syllable.endswith(exception):
             if modified_syllable == exception:
@@ -194,18 +182,15 @@ def _process_syllable(syllable):
             else:
                 modified_syllable = modified_syllable.replace(exception, replacement)
 
-    # Normal exceptions
     for exception, replacement in exceptions.items():
         modified_syllable = modified_syllable.replace(exception, replacement)
 
-    # Ro han
     if 'รร' in modified_syllable:
         if len(modified_syllable) == 3:
             modified_syllable = modified_syllable.replace('รร', 'an')
         if len(modified_syllable) == 4:
             modified_syllable = modified_syllable.replace('รร', 'a')
 
-    # Bad unoptimized detection for consonant clusters
     if "กร" in modified_syllable or "ขร" in modified_syllable or "คร" in modified_syllable:
         if modified_syllable == "กร":
             modified_syllable = modified_syllable.replace("กร", "korn")
@@ -330,24 +315,20 @@ def _process_syllable(syllable):
             elif 'คว' in modified_syllable:
                 modified_syllable = modified_syllable.replace('คว', '\ue010')
 
-    # Vowels with Yo Yak
     if modified_syllable.endswith('อย'):
         modified_syllable = modified_syllable.replace('อย', 'oi')
     elif modified_syllable.endswith('วย'):
         modified_syllable = modified_syllable.replace('วย', 'uai')
 
-    # Ro Rue and Lo Lue
     for exception, replacement in ro_rue_lo_lue.items():
         if exception in modified_syllable:
             modified_syllable = modified_syllable.replace(exception, replacement)
 
-    # Reorder vowels
     for i, char in enumerate(syllable):
         if char in back_saraa and i < len(syllable) - 1:
             modified_syllable = modified_syllable[:i] + modified_syllable[i + 1] + char + modified_syllable[
                 i + 2:]
 
-    # Handle final consonants
     if modified_syllable and modified_syllable[-1] in mae_kok:
         modified_syllable = modified_syllable[:-1] + 'ก'
     elif modified_syllable and modified_syllable[-1] in mae_kon:
@@ -369,14 +350,12 @@ def _process_syllable(syllable):
                 modified_syllable = modified_syllable[:-1] + 'ii'
                 break
 
-    # Handle Khmer loanword rule
     if len(modified_syllable) == 3 and all(keyword in valid_khmer_loans for keyword in modified_syllable):
         first_consonant = modified_syllable[0]
         second_consonant = modified_syllable[1]
         third_consonant = modified_syllable[2]
         modified_syllable = f"{first_consonant}a{second_consonant}o{third_consonant}"
 
-    # Exception for words with Wo Waen in the middle
     i = 0
     while i < len(modified_syllable) - 1 and len(modified_syllable) != 2:
         char = modified_syllable[i]
@@ -396,7 +375,6 @@ def _process_syllable(syllable):
         else:
             i += 1
 
-    # Exception for words with Or Ang
     while len(modified_syllable) == 2:
         modified_syllable += "\ue014"
         char = modified_syllable[i]
@@ -412,7 +390,6 @@ def _process_syllable(syllable):
         else:
             i += 1
 
-    # Apply the transliteration mapping
     transliterated_syllable = ''
     for char in modified_syllable:
         transliterated_char = thai_transliteration.get(char, char)
@@ -439,7 +416,6 @@ def thai_words(text, number_style='keep'):
             if word.isspace():
                 transliterated_words.append(word)
                 continue
-            # Apply preproprietary exceptions to the word before syllabification
             for exception, replacement in preproprietary_exceptions.items():
                 word = word.replace(exception, replacement)
 
@@ -499,5 +475,3 @@ def thai_syllables(text, number_style='keep'):
 
     return '\n'.join(transliterated_lines)
 
-# print(thai_words("อิสริยาภรณ์"))
-# print(thai_syllables("อิสริยาภรณ์"))

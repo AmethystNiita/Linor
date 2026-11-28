@@ -36,7 +36,6 @@ def transliterate_greek(text):
         'ψ': 'ps',
         'ω': 'o',
         'ώ': 'ó',
-        # Add more mappings as needed
     }
 
     transliterated_text = ''
