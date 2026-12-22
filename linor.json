@@ -140,6 +140,14 @@
   {
    "optionDest": "datas",
    "value": "D:/Amethyst/Development/Linor/Linor/venv/Lib/site-packages/wrapt;wrapt/"
+  },
+  {
+   "optionDest": "datas",
+   "value": "D:/Amethyst/Development/Linor/Linor/fonts;fonts/"
+  },
+  {
+   "optionDest": "datas",
+   "value": "D:/Amethyst/Development/Linor/Linor/venv/Lib/site-packages/laonlp;laonlp/"
   }
  ],
  "nonPyinstallerOptions": {
